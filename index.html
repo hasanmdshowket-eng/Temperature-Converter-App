@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- We are not using Inter font anymore, so this link is removed. -->
+    <style>
+        body {
+            /* Changed font to a 'Times New Roman' style serif font stack */
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+        /* Custom styles for a nice card appearance */
+        .converter-card {
+            background-color: #ffffff;
+            border-radius: 1rem; /* 16px */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 2rem; /* 32px */
+            width: 90%;
+            max-width: 450px; /* Increased max-width to accommodate steps */
+            margin: 2rem auto;
+        }
+        .form-select, .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #D1D5DB; /* gray-300 */
+            border-radius: 0.5rem; /* 8px */
+            font-size: 1rem;
+            font-family: 'Georgia', 'Times New Roman', serif; /* Ensure form elements use the new font */
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-select:focus, .form-input:focus {
+            outline: none;
+            border-color: #3B82F6; /* blue-500 */
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        .convert-button {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            background-color: #3B82F6; /* blue-500 */
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            font-family: 'Georgia', 'Times New Roman', serif; /* Ensure button uses the new font */
+            border-radius: 0.5rem; /* 8px */
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .convert-button:hover {
+            background-color: #2563EB; /* blue-600 */
+        }
+        .result-box {
+            background-color: #F3F4F6; /* gray-100 */
+            border: 2px dashed #D1D5DB; /* gray-300 */
+            border-radius: 0.5rem; /* 8px */
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 1.25rem; /* 20px */
+            font-weight: 600;
+            color: #1F2937; /* gray-800 */
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap; /* Allow wrapping for long results */
+        }
+        
+        /* NEW STYLES for calculation steps */
+        .steps-box {
+            background-color: #F9FAFB; /* gray-50 */
+            border: 1px solid #E5E7EB; /* gray-200 */
+            border-radius: 0.5rem; /* 8px */
+            padding: 1.5rem;
+            /* Use a monospace font for a 'calculation' feel */
+            font-family: 'Courier New', Courier, monospace; 
+            color: #1F2937; /* gray-800 */
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        .steps-box h3 {
+            font-family: 'Georgia', 'Times New Roman', serif; /* Use serif for titles */
+            font-size: 1.25rem; /* 20px */
+            font-weight: 600;
+            color: #111827; /* gray-900 */
+            margin-bottom: 0.75rem;
+            border-bottom: 2px solid #D1D5DB; /* gray-300 */
+            padding-bottom: 0.25rem;
+        }
+        .steps-box h4 {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.1rem; /* 16px */
+            font-weight: 600;
+            color: #374151; /* gray-700 */
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .steps-box p {
+            margin-bottom: 0.25rem;
+            word-wrap: break-word; /* Ensure long lines break */
+        }
+        .steps-box p strong {
+            color: #1F2937; /* gray-800 */
+        }
+        .steps-box .final-calc {
+            font-weight: bold;
+            color: #3B82F6; /* blue-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div class="converter-card">
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-2">Temperature Converter</h1>
+        <p class="text-sm text-center text-gray-500 mb-6">Based on Grade 7 Science Lesson</p>
+
+        <div class="space-y-4">
+            <!-- Input Value -->
+            <div>
+                <label for="inputValue" class="block text-sm font-medium text-gray-700 mb-1">Value to Convert:</label>
+                <input type="number" id="inputValue" class="form-input" placeholder="Enter temperature" value="25">
+            </div>
+
+            <!-- From Unit -->
+            <div>
+                <label for="fromUnit" class="block text-sm font-medium text-gray-700 mb-1">From:</label>
+                <select id="fromUnit" class="form-select">
+                    <option value="C">Celsius (°C)</option>
+                    <option value="F">Fahrenheit (°F)</option>
+                    <option value="K">Kelvin (K)</option>
+                    <option value="Re">Réaumur (°Re)</option>
+                </select>
+            </div>
+
+            <!-- To Unit -->
+            <div>
+                <label for="toUnit" class="block text-sm font-medium text-gray-700 mb-1">To:</label>
+                <select id="toUnit" class="form-select">
+                    <option value="C">Celsius (°C)</option>
+                    <option value="F" selected>Fahrenheit (°F)</option>
+                    <option value="K">Kelvin (K)</option>
+                    <option value="Re">Réaumur (°Re)</option>
+                </select>
+            </div>
+
+            <!-- Convert Button -->
+            <button id="convertBtn" class="convert-button">Convert</button>
+
+            <!-- Result -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Result:</label>
+                <div id="resultBox" class="result-box">
+                    <span class="text-gray-400">Click "Convert"</span>
+                </div>
+            </div>
+
+            <!-- NEW: Calculation Steps Container -->
+            <div id="stepsContainer" class="mt-6 hidden">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Calculation Steps:</label>
+                <div id="calculationSteps" class="steps-box">
+                    <!-- Steps will be injected here by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('convertBtn').addEventListener('click', convertTemperature);
+
+        // Also convert when pressing Enter in the input field
+        document.getElementById('inputValue').addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                convertTemperature();
+            }
+        });
+
+        function convertTemperature() {
+            const inputValue = parseFloat(document.getElementById('inputValue').value);
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            
+            // Get all element references
+            const resultBox = document.getElementById('resultBox');
+            const stepsContainer = document.getElementById('stepsContainer');
+            const calculationSteps = document.getElementById('calculationSteps');
+
+            // Helper map for full unit names
+            const unitNames = {
+                'C': 'Celsius (°C)',
+                'F': 'Fahrenheit (°F)',
+                'K': 'Kelvin (K)',
+                'Re': 'Réaumur (°Re)'
+            };
+            const fromUnitText = unitNames[fromUnit];
+            const toUnitText = unitNames[toUnit];
+
+            if (isNaN(inputValue)) {
+                resultBox.innerHTML = `<span class="text-red-500">Please enter a valid number</span>`;
+                stepsContainer.classList.add('hidden'); // Hide steps on invalid input
+                return;
+            }
+
+            // Show the steps container
+            stepsContainer.classList.remove('hidden');
+
+            let baseCelsius;
+            let resultValue;
+            let stepsHtml = `<h3>Calculation: ${fromUnitText} to ${toUnitText}</h3>`;
+
+            // Main logic for handling all conversion combinations
+            // Based on formula: C/5 = (F-32)/9 = (K-273)/5 = Re/4
+
+            if (fromUnit === toUnit) {
+                // Case 1: No conversion needed (e.g., C to C)
+                resultValue = inputValue;
+                stepsHtml += `<p>No conversion needed. The units are the same.</p>`;
+            
+            } else if (fromUnit === 'C') {
+                // Case 2: One-step conversion FROM Celsius
+                baseCelsius = inputValue;
+                stepsHtml += `<h4>Step 1: Convert ${fromUnitText} to ${toUnitText}</h4>`;
+                
+                switch (toUnit) {
+                    case 'F':
+                        resultValue = (inputValue * 9 / 5) + 32;
+                        stepsHtml += `<p><strong>Formula:</strong> °F = (°C * 9 / 5) + 32</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °F = (${inputValue} * 9 / 5) + 32</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °F = ${inputValue * 9 / 5} + 32</p>`;
+                        stepsHtml += `<p class="final-calc"><strong>Result:</strong> °F = ${resultValue}</p>`;
+                        break;
+                    case 'K':
+                        resultValue = inputValue + 273;
+                        stepsHtml += `<p><strong>Formula:</strong> K = °C + 273</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> K = ${inputValue} + 273</p>`;
+                        stepsHtml += `<p class="final-calc"><strong>Result:</strong> K = ${resultValue}</p>`;
+                        break;
+                    case 'Re':
+                        resultValue = inputValue * 4 / 5;
+                        stepsHtml += `<p><strong>Formula:</strong> °Re = °C * 4 / 5</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °Re = ${inputValue} * 4 / 5</p>`;
+                        stepsHtml += `<p class="final-calc"><strong>Result:</strong> °Re = ${resultValue}</p>`;
+                        break;
+                }
+            
+            } else if (toUnit === 'C') {
+                // Case 3: One-step conversion TO Celsius
+                stepsHtml += `<h4>Step 1: Convert ${fromUnitText} to ${toUnitText}</h4>`;
+                
+                switch (fromUnit) {
+                    case 'F':
+                        resultValue = (inputValue - 32) * 5 / 9;
+                        stepsHtml += `<p><strong>Formula:</strong> °C = (°F - 32) * 5 / 9</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °C = (${inputValue} - 32) * 5 / 9</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °C = ${inputValue - 32} * 5 / 9</p>`;
+                        stepsHtml += `<p class="final-calc"><strong>Result:</strong> °C = ${resultValue}</p>`;
+                        break;
+                    case 'K':
+                        resultValue = inputValue - 273;
+                        stepsHtml += `<p><strong>Formula:</strong> °C = K - 273</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °C = ${inputValue} - 273</p>`;
+                        stepsHtml += `<p class="final-calc"><strong>Result:</strong> °C = ${resultValue}</p>`;
+                        break;
+                    case 'Re':
+                        resultValue = inputValue * 5 / 4;
+                        stepsHtml += `<p><strong>Formula:</strong> °C = °Re * 5 / 4</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °C = ${inputValue} * 5 / 4</p>`;
+                        stepsHtml += `<p class="final-calc"><strong>Result:</strong> °C = ${resultValue}</p>`;
+                        break;
+                }
+                baseCelsius = resultValue; // The result is the base Celsius value
+            
+            } else {
+                // Case 4: Two-step conversion (e.g., F to K)
+                // We always convert [From Unit] -> Celsius -> [To Unit]
+                
+                // --- Step 1: Convert [From Unit] to Celsius ---
+                stepsHtml += `<h4>Step 1: Convert ${fromUnitText} to Celsius (°C)</h4>`;
+                switch (fromUnit) {
+                    case 'F':
+                        baseCelsius = (inputValue - 32) * 5 / 9;
+                        stepsHtml += `<p><strong>Formula:</strong> °C = (°F - 32) * 5 / 9</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °C = (${inputValue} - 32) * 5 / 9</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °C = ${inputValue - 32} * 5 / 9</p>`;
+                        break;
+                    case 'K':
+                        baseCelsius = inputValue - 273;
+                        stepsHtml += `<p><strong>Formula:</strong> °C = K - 273</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °C = ${inputValue} - 273</p>`;
+                        break;
+                    case 'Re':
+                        baseCelsius = inputValue * 5 / 4;
+                        stepsHtml += `<p><strong>Formula:</strong> °C = °Re * 5 / 4</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °C = ${inputValue} * 5 / 4</p>`;
+                        break;
+                }
+                stepsHtml += `<p><strong>Intermediate Result:</strong> ${baseCelsius.toFixed(4)} °C</p>`;
+
+                // --- Step 2: Convert Celsius to [To Unit] ---
+                stepsHtml += `<h4>Step 2: Convert Celsius (°C) to ${toUnitText}</h4>`;
+                switch (toUnit) {
+                    case 'F':
+                        resultValue = (baseCelsius * 9 / 5) + 32;
+                        stepsHtml += `<p><strong>Formula:</strong> °F = (°C * 9 / 5) + 32</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °F = (${baseCelsius.toFixed(4)} * 9 / 5) + 32</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °F = ${(baseCelsius * 9 / 5).toFixed(4)} + 32</p>`;
+                        stepsHtml += `<p class="final-calc"><strong>Result:</strong> °F = ${resultValue}</p>`;
+                        break;
+                    case 'K':
+                        resultValue = baseCelsius + 273;
+                        stepsHtml += `<p><strong>Formula:</strong> K = °C + 273</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> K = ${baseCelsius.toFixed(4)} + 273</p>`;
+                        stepsHtml += `<p class="final-calc"><strong>Result:</strong> K = ${resultValue}</p>`;
+                        break;
+                    case 'Re':
+                        resultValue = baseCelsius * 4 / 5;
+                        stepsHtml += `<p><strong>Formula:</strong> °Re = °C * 4 / 5</p>`;
+                        stepsHtml += `<p><strong>Calculation:</strong> °Re = ${baseCelsius.toFixed(4)} * 4 / 5</p>`;
+                        stepsHtml += `<p class="final-calc"><strong>Result:</strong> °Re = ${resultValue}</p>`;
+                        break;
+                }
+            }
+            
+            // Format the final result and display it
+            const formattedResult = resultValue.toFixed(2);
+            
+            resultBox.innerHTML = `
+                <span class="text-gray-800 mr-2">${inputValue} ${fromUnitText} is</span>
+                <span class="text-blue-600">${formattedResult} ${toUnitText}</span>
+            `;
+
+            // Display the calculation steps
+            calculationSteps.innerHTML = stepsHtml;
+        }
+
+        // Run an initial conversion on load
+        window.onload = convertTemperature;
+    </script>
+
+</body>
+</html>
